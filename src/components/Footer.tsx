@@ -1,12 +1,14 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { Github, Linkedin, Mail, ArrowUp, Lock, Phone, MapPin } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { getContainerClass } from '../lib/appearance';
 import { normalizePortfolioHref } from '../lib/routes';
+import { InstagramBrandIcon, XBrandIcon } from './SocialBrandIcons';
 
 export const Footer: React.FC = () => {
   const { profile, cmsConfig } = usePortfolio();
+  const igGradId = useId();
   const f = cmsConfig.footer;
 
   if (f.visible === false) return null;
@@ -16,6 +18,19 @@ export const Footer: React.FC = () => {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const links = profile.portfolioLinks || [];
+  const instagramLink = links.find((l) =>
+    `${l.label} ${l.url}`.toLowerCase().includes('instagram')
+  );
+  const xLink = links.find((l) => {
+    const combined = `${l.label} ${l.url}`.toLowerCase();
+    return (
+      /\btwitter\b/.test(combined) ||
+      /(?:^|\b)x(?:\b|$)/.test(l.label.trim().toLowerCase()) ||
+      /\/\/(?:www\.)?(?:twitter|x)\.com/i.test(l.url)
+    );
+  });
 
   return (
     <footer className="relative z-10 bg-white/85 dark:bg-[#050811]/90 backdrop-blur-md border-t border-slate-200 dark:border-slate-800/80 py-10 text-slate-500 dark:text-slate-400 text-xs font-mono">
@@ -48,15 +63,16 @@ export const Footer: React.FC = () => {
             )}
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
             {f.showSocialLinks !== false && (
               <>
                 <a
                   href={profile.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-cyan-300 hover:border-cyan-500/40 transition-colors"
+                  title="GitHub"
                   aria-label="GitHub"
+                  className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:border-slate-400 dark:hover:border-cyan-400/50 hover:shadow-[0_0_14px_rgba(34,211,238,0.18)] hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center"
                 >
                   <Github className="w-4 h-4" />
                 </a>
@@ -65,16 +81,44 @@ export const Footer: React.FC = () => {
                   href={profile.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-cyan-300 hover:border-cyan-500/40 transition-colors"
+                  title="LinkedIn"
                   aria-label="LinkedIn"
+                  className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-blue-600 dark:text-sky-400 hover:border-blue-500/60 hover:shadow-[0_0_14px_rgba(59,130,246,0.25)] hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center"
                 >
                   <Linkedin className="w-4 h-4" />
                 </a>
 
+                {instagramLink && (
+                  <a
+                    href={instagramLink.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={instagramLink.label || 'Instagram'}
+                    aria-label={instagramLink.label || 'Instagram'}
+                    className="group/social w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-pink-500/60 hover:shadow-[0_0_16px_rgba(221,42,123,0.28)] hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center"
+                  >
+                    <InstagramBrandIcon gradId={igGradId} className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover/social:scale-110" />
+                  </a>
+                )}
+
+                {xLink && (
+                  <a
+                    href={xLink.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={xLink.label || 'X (Twitter)'}
+                    aria-label={xLink.label || 'X (Twitter)'}
+                    className="group/social w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-cyan-400/60 hover:shadow-[0_0_16px_rgba(34,211,238,0.25)] hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center"
+                  >
+                    <XBrandIcon className="w-4 h-4 shrink-0 text-slate-800 dark:text-slate-100 group-hover/social:text-cyan-500 dark:group-hover/social:text-cyan-300 transition-all duration-200 group-hover/social:scale-110" />
+                  </a>
+                )}
+
                 <a
                   href={`mailto:${profile.email}`}
-                  className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-cyan-300 hover:border-cyan-500/40 transition-colors"
+                  title="Email"
                   aria-label="Email"
+                  className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-cyan-300 hover:border-cyan-400/50 hover:shadow-[0_0_14px_rgba(34,211,238,0.18)] hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center"
                 >
                   <Mail className="w-4 h-4" />
                 </a>
@@ -84,8 +128,9 @@ export const Footer: React.FC = () => {
             <button
               type="button"
               onClick={scrollToTop}
-              className="p-2.5 rounded-xl bg-blue-600/10 dark:bg-cyan-500/10 text-blue-600 dark:text-cyan-400 border border-blue-500/30 dark:border-cyan-400/30 hover:bg-blue-600 dark:hover:bg-cyan-500 hover:text-white transition-colors cursor-pointer"
+              title="Back to Top"
               aria-label="Back to Top"
+              className="w-10 h-10 rounded-xl bg-blue-600/10 dark:bg-cyan-500/10 text-blue-600 dark:text-cyan-400 border border-blue-500/30 dark:border-cyan-400/30 hover:bg-blue-600 dark:hover:bg-cyan-500 hover:text-white hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex items-center justify-center"
             >
               <ArrowUp className="w-4 h-4" />
             </button>

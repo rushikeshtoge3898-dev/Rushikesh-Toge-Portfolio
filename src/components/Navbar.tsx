@@ -88,7 +88,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume, embeddedPreview = 
       <div className={`${containerClass} flex items-center justify-between gap-4 sm:gap-6`}>
         {/* Brand Zone */}
         <Link
-          to="/"
+          to={embeddedPreview ? pathname : '/'}
           onClick={() => setMobileMenuOpen(false)}
           className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-xl group"
         >

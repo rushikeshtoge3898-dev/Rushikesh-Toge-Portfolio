@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
 import {
   Mail,
   Linkedin,
@@ -12,7 +12,6 @@ import {
   ExternalLink,
   CheckCircle2,
   AlertCircle,
-  Globe,
   ShieldCheck,
 } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
@@ -24,9 +23,12 @@ import {
   getCardStyleClass,
 } from '../lib/appearance';
 import { SectionHeader, Reveal } from './SectionHeader';
+import { WHATSAPP_CHAT_URL, WhatsAppIcon } from './WhatsAppButton';
+import { renderSocialLinkIcon } from './SocialBrandIcons';
 
 export const Contact: React.FC = () => {
   const { profile, cmsConfig } = usePortfolio();
+  const igGradId = useId();
   const cCfg = cmsConfig.contact;
   const secCfg = cmsConfig.layout.sections.find((s) => s.id === 'contact');
 
@@ -199,6 +201,29 @@ export const Contact: React.FC = () => {
                     </span>
                   </div>
                 </div>
+
+                {/* WhatsApp Direct Connect */}
+                <a
+                  href={WHATSAPP_CHAT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group/wa p-3.5 rounded-xl bg-[#25D366]/10 dark:bg-[#25D366]/10 border border-[#25D366]/35 hover:border-[#25D366]/70 hover:shadow-[0_0_20px_rgba(37,211,102,0.2)] transition-all duration-200 flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="p-2 rounded-lg bg-[#25D366]/20 text-[#128C7E] dark:text-[#25D366] shrink-0 transition-transform duration-200 group-hover/wa:scale-110">
+                      <WhatsAppIcon className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="block text-[11px] font-mono text-[#128C7E] dark:text-[#25D366] font-semibold">
+                        WhatsApp
+                      </span>
+                      <span className="text-xs font-mono font-medium text-slate-800 dark:text-slate-100 truncate block">
+                        Chat with me on WhatsApp (+91 8788597783)
+                      </span>
+                    </div>
+                  </div>
+                  <ExternalLink className="w-4 h-4 text-[#128C7E] dark:text-[#25D366] shrink-0 transition-transform duration-200 group-hover/wa:translate-x-0.5" />
+                </a>
               </div>
 
               <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
@@ -206,7 +231,7 @@ export const Contact: React.FC = () => {
                   href={profile.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/90 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/45 flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-all hover:-translate-y-0.5"
+                  className="group/social p-3 rounded-xl bg-slate-50 dark:bg-slate-950/90 border border-slate-200 dark:border-slate-800 hover:border-cyan-400/60 hover:shadow-[0_0_14px_rgba(34,211,238,0.16)] flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-all hover:-translate-y-0.5"
                 >
                   <Linkedin className="w-4 h-4 text-blue-600 dark:text-sky-400 shrink-0" />
                   <span>LinkedIn</span>
@@ -217,7 +242,7 @@ export const Contact: React.FC = () => {
                   href={profile.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/90 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/45 flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-all hover:-translate-y-0.5"
+                  className="group/social p-3 rounded-xl bg-slate-50 dark:bg-slate-950/90 border border-slate-200 dark:border-slate-800 hover:border-cyan-400/60 hover:shadow-[0_0_14px_rgba(34,211,238,0.16)] flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-all hover:-translate-y-0.5"
                 >
                   <Github className="w-4 h-4 text-slate-700 dark:text-slate-200 shrink-0" />
                   <span>GitHub</span>
@@ -230,9 +255,9 @@ export const Contact: React.FC = () => {
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/90 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/45 flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-all hover:-translate-y-0.5"
+                    className="group/social p-3 rounded-xl bg-slate-50 dark:bg-slate-950/90 border border-slate-200 dark:border-slate-800 hover:border-cyan-400/60 hover:shadow-[0_0_14px_rgba(34,211,238,0.16)] flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-all hover:-translate-y-0.5"
                   >
-                    <Globe className="w-4 h-4 text-blue-600 dark:text-cyan-400 shrink-0" />
+                    {renderSocialLinkIcon(link.label, link.url, `${igGradId}-${idx}`)}
                     <span className="truncate">{link.label}</span>
                     <ExternalLink className="w-3 h-3 text-slate-400 ml-auto shrink-0" />
                   </a>
@@ -257,12 +282,12 @@ export const Contact: React.FC = () => {
                       <span>{cCfg.formHeading || 'Send a Message'}</span>
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                      {cCfg.formSubtext || "Messages are delivered securely to Rushikesh's inbox."}
+                      {cCfg.formSubtext || "Messages are saved securely to Rushikesh's portfolio inbox."}
                     </p>
                   </div>
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[10px] font-mono text-emerald-700 dark:text-emerald-300">
                     <ShieldCheck className="w-3 h-3" />
-                    <span>Secured Form</span>
+                    <span>Firestore Inbox</span>
                   </span>
                 </div>
 
@@ -272,7 +297,9 @@ export const Contact: React.FC = () => {
                     className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-200 text-xs flex items-center gap-2"
                   >
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span>Your message has been sent and saved! Thank you for reaching out.</span>
+                    <span>
+                      Your message has been saved to the portfolio inbox. For immediate replies, connect via WhatsApp or email.
+                    </span>
                   </div>
                 )}
 

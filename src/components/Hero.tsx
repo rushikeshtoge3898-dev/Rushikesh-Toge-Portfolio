@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import { Link } from 'react-router-dom';
 import {
   MapPin,
@@ -12,7 +12,6 @@ import {
   GraduationCap,
   Download,
   X,
-  Globe,
   ZoomIn,
   Terminal,
   Sparkles,
@@ -20,13 +19,10 @@ import {
 import { motion, useReducedMotion } from 'motion/react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useTheme } from '../context/ThemeContext';
-import {
-  ACCENT_PALETTES,
-  getContainerClass,
-  getRadiusClass,
-  getCardStyleClass,
-} from '../lib/appearance';
+import { ACCENT_PALETTES, getContainerClass } from '../lib/appearance';
 import { normalizePortfolioHref } from '../lib/routes';
+import { WHATSAPP_CHAT_URL, WhatsAppIcon } from './WhatsAppButton';
+import { renderSocialLinkIcon } from './SocialBrandIcons';
 
 interface HeroProps {
   onOpenResume: () => void;
@@ -36,12 +32,19 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume }) => {
   const { profile, cmsConfig, resolvedProfilePhotoUrl, resolveUrl } = usePortfolio();
   const { theme } = useTheme();
   const prefersReduced = useReducedMotion();
+  const igGradId = useId();
   const [isPhotoOpen, setIsPhotoOpen] = useState(false);
   const [phraseIndex, setPhraseIndex] = useState(0);
+  const [photoDims, setPhotoDims] = useState<{ width: number; height: number } | null>(null);
 
   const hero = cmsConfig.hero;
   const phrases = hero.animatedPhrases || [];
   const animationsEnabled = cmsConfig.appearance.animationsEnabled !== false && !prefersReduced;
+  const heroPhoto = resolveUrl(hero.photoOverrideUrl) || resolvedProfilePhotoUrl;
+
+  useEffect(() => {
+    setPhotoDims(null);
+  }, [heroPhoto]);
 
   useEffect(() => {
     if (phrases.length <= 1 || !animationsEnabled) return;
@@ -65,19 +68,15 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume }) => {
   const isDark = theme === 'dark';
   const accent = ACCENT_PALETTES[cmsConfig.appearance.accentPrimary] || ACCENT_PALETTES.blue;
   const containerClass = getContainerClass(cmsConfig.appearance.containerWidth);
-  const radiusClass = getRadiusClass(cmsConfig.appearance.borderRadius);
-  const cardStyleClass = getCardStyleClass(cmsConfig.appearance.cardStyle);
 
   const displayName = hero.headingName || profile.name;
   const displayHeadline = hero.subtitle || profile.headline;
   const displayTagline = hero.backgroundTagline || profile.subheadline;
   const displayIntro = hero.introText || profile.intro;
-  const heroPhoto = resolveUrl(hero.photoOverrideUrl) || resolvedProfilePhotoUrl;
   const resumeHref = resolveUrl(profile.resumeUrl);
   const resumeBtnText =
     cmsConfig.resume.buttonText || hero.resumeButtonLabel || 'Download Resume';
 
-  const cgpaValue = profile.educationSummary?.cgpa ?? 9.39;
   const interests = profile.interests?.length
     ? profile.interests
     : [
@@ -121,6 +120,24 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume }) => {
   const secondaryHref = normalizePortfolioHref(hero.secondaryCtaHref || '/contact');
   const isPrimaryExternal = /^https?:\/\//i.test(primaryHref);
   const isSecondaryExternal = /^https?:\/\//i.test(secondaryHref);
+
+  // Soft transparent edge mask so the portrait dissolves smoothly into the surrounding canvas while keeping the face sharp
+  const portraitMaskStyle: React.CSSProperties = {
+    WebkitMaskImage:
+      'radial-gradient(ellipse 80% 78% at 50% 38%, rgba(0,0,0,1) 54%, rgba(0,0,0,0.8) 72%, rgba(0,0,0,0.24) 88%, rgba(0,0,0,0) 100%)',
+    maskImage:
+      'radial-gradient(ellipse 80% 78% at 50% 38%, rgba(0,0,0,1) 54%, rgba(0,0,0,0.8) 72%, rgba(0,0,0,0.24) 88%, rgba(0,0,0,0) 100%)',
+  };
+
+  const naturalAspectRatio =
+    photoDims && photoDims.height > 0
+      ? Math.min(Math.max(photoDims.width / photoDims.height, 0.72), 1.0)
+      : 0.8;
+
+  const maxPortraitWidth =
+    photoDims && photoDims.width > 0
+      ? Math.min(410, Math.max(260, photoDims.width))
+      : 390;
 
   return (
     <section
@@ -191,7 +208,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume }) => {
                   style={primaryBtnStyle}
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm shadow-lg shadow-blue-600/20 dark:shadow-cyan-500/15 hover:opacity-95 hover:-translate-y-0.5 transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
                 >
-                  <span>{hero.primaryCtaLabel || 'Explore Projects'}</span>
+                  <span>{hero.primaryCtaLabel || 'View My Projects'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </a>
               ) : (
@@ -200,7 +217,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume }) => {
                   style={primaryBtnStyle}
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm shadow-lg shadow-blue-600/20 dark:shadow-cyan-500/15 hover:opacity-95 hover:-translate-y-0.5 transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
                 >
-                  <span>{hero.primaryCtaLabel || 'Explore Projects'}</span>
+                  <span>{hero.primaryCtaLabel || 'View My Projects'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               )}
@@ -224,6 +241,17 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume }) => {
                   <span>{hero.secondaryCtaLabel || 'Contact Me'}</span>
                 </Link>
               )}
+
+              <a
+                href={WHATSAPP_CHAT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Chat with me on WhatsApp"
+                className="group/wa inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white dark:bg-slate-900/90 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold text-sm border border-slate-300 dark:border-slate-700 hover:border-[#25D366]/60 hover:shadow-[0_0_18px_rgba(37,211,102,0.22)] transition-all duration-200 hover:-translate-y-0.5 active:scale-95 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+              >
+                <WhatsAppIcon className="w-4 h-4 text-[#25D366] transition-transform duration-200 group-hover/wa:scale-110" />
+                <span>WhatsApp</span>
+              </a>
 
               {profile.showResumeDownload !== false &&
                 cmsConfig.settings.showResumeDownload !== false &&
@@ -278,9 +306,9 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume }) => {
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 font-medium text-slate-700 dark:text-slate-200 hover:border-cyan-500/40 hover:text-blue-600 dark:hover:text-cyan-400 transition-colors"
+                  className="group/social inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 font-medium text-slate-700 dark:text-slate-200 hover:border-cyan-400/60 hover:text-blue-600 dark:hover:text-cyan-300 hover:shadow-[0_0_16px_rgba(34,211,238,0.22)] hover:-translate-y-0.5 transition-all duration-200"
                 >
-                  <Globe className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
+                  {renderSocialLinkIcon(link.label, link.url, `${igGradId}-${idx}`)}
                   <span>{link.label}</span>
                 </a>
               ))}
@@ -305,122 +333,106 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume }) => {
             </div>
           </motion.div>
 
-          {/* Right Profile Showcase Card */}
+          {/* Right Integrated Cinematic Portrait Column */}
           <motion.div
             initial={animationsEnabled ? { opacity: 0, y: 20 } : false}
             animate={{ opacity: 1, y: 0 }}
             transition={{
-              duration: animationsEnabled ? 0.5 : 0,
+              duration: animationsEnabled ? 0.55 : 0,
               delay: animationsEnabled ? 0.08 : 0,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="lg:col-span-5"
+            className="lg:col-span-5 flex flex-col items-center"
           >
             <div
-              className={`relative ${radiusClass} ${cardStyleClass} p-6 sm:p-8 shadow-xl dark:shadow-black/50 space-y-6 overflow-hidden`}
+              style={{ maxWidth: `${maxPortraitWidth}px` }}
+              className="relative w-full mx-auto"
             >
-              {/* Top Cyan/Electric-Blue Accent Bar */}
+              {/* Subtle Cyan & Electric-Blue Ambient Lighting Behind the Portrait */}
               <div
                 aria-hidden="true"
-                className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-600 via-cyan-400 to-blue-500"
-              />
+                className="pointer-events-none absolute -inset-x-6 top-6 bottom-6 -z-10 flex items-center justify-center"
+              >
+                <div className="w-72 h-72 sm:w-80 sm:h-80 rounded-full bg-cyan-500/20 dark:bg-cyan-400/20 blur-[95px] -translate-y-6 translate-x-4" />
+                <div className="absolute w-72 h-72 sm:w-80 sm:h-80 rounded-full bg-blue-600/25 dark:bg-blue-600/25 blur-[105px] translate-y-10 -translate-x-4" />
+              </div>
 
-              <div className="flex flex-col items-center text-center space-y-4">
-                {/* Studio-Framed Profile Photograph Container */}
-                <div className="relative group">
-                  <div
-                    aria-hidden="true"
-                    className="absolute -inset-1 rounded-full bg-gradient-to-tr from-blue-600 via-cyan-400 to-sky-500 opacity-75 blur-[2px] group-hover:opacity-100 transition-opacity duration-300"
-                  />
-                  <div className="relative w-40 h-40 sm:w-48 sm:h-48 rounded-full p-1 bg-white dark:bg-[#060913]">
-                    <div className="w-full h-full rounded-full bg-slate-100 dark:bg-slate-950 overflow-hidden flex items-center justify-center relative">
-                      {heroPhoto ? (
-                        <button
-                          type="button"
-                          onClick={() => setIsPhotoOpen(true)}
-                          className="w-full h-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-full group/photo relative"
-                          aria-label="Preview profile photograph"
-                        >
-                          <img
-                            src={heroPhoto}
-                            alt={displayName}
-                            fetchPriority="high"
-                            decoding="async"
-                            className="w-full h-full object-cover group-hover/photo:scale-105 transition-transform duration-300"
-                            referrerPolicy="no-referrer"
-                          />
-                          <div className="absolute inset-0 bg-slate-950/50 opacity-0 group-hover/photo:opacity-100 transition-opacity flex items-center justify-center">
-                            <ZoomIn className="w-6 h-6 text-cyan-300" />
-                          </div>
-                        </button>
-                      ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-[#0a142c] to-slate-950 text-white relative">
-                          <div
-                            aria-hidden="true"
-                            className="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(34,211,238,0.22),transparent_60%)]"
-                          />
-                          <span className="relative font-extrabold text-3xl sm:text-4xl tracking-tight bg-gradient-to-r from-white via-cyan-200 to-blue-300 bg-clip-text text-transparent">
-                            {initials}
-                          </span>
-                          <span className="relative mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 font-mono text-[10px] text-cyan-300 tracking-wider">
-                            <Sparkles className="w-2.5 h-2.5" />
-                            <span>DEV · SEC</span>
-                          </span>
-                        </div>
-                      )}
+              {/* Integrated Rectangular Portrait with Soft Transparent Edge Mask */}
+              <div
+                style={{
+                  ...portraitMaskStyle,
+                  aspectRatio: String(naturalAspectRatio),
+                }}
+                className="relative w-full overflow-hidden"
+              >
+                {heroPhoto ? (
+                  <button
+                    type="button"
+                    onClick={() => setIsPhotoOpen(true)}
+                    className="group/photo relative w-full h-full block cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                    aria-label="Preview profile photograph"
+                  >
+                    <img
+                      src={heroPhoto}
+                      alt={displayName}
+                      loading="eager"
+                      fetchPriority="high"
+                      decoding="sync"
+                      sizes="(max-width: 640px) 340px, (max-width: 1024px) 390px, 410px"
+                      onLoad={(e) => {
+                        const el = e.currentTarget;
+                        if (el.naturalWidth > 0 && el.naturalHeight > 0) {
+                          setPhotoDims({ width: el.naturalWidth, height: el.naturalHeight });
+                        }
+                      }}
+                      className="w-full h-full object-cover object-top"
+                      referrerPolicy="no-referrer"
+                    />
+
+                    {/* Subtle lower edge atmospheric blend */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-slate-50/75 via-slate-50/20 to-transparent dark:from-[#050814]/85 dark:via-[#050814]/25 dark:to-transparent"
+                    />
+
+                    <div className="absolute bottom-6 right-6 p-2 rounded-full bg-slate-950/60 border border-cyan-400/30 text-cyan-300 opacity-0 group-hover/photo:opacity-100 transition-opacity backdrop-blur-sm">
+                      <ZoomIn className="w-4 h-4" />
                     </div>
+                  </button>
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-slate-900/90 via-[#081229]/95 to-transparent text-white relative">
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(34,211,238,0.22),transparent_65%)]"
+                    />
+                    <span className="relative font-extrabold text-5xl sm:text-6xl tracking-tight bg-gradient-to-r from-white via-cyan-200 to-blue-300 bg-clip-text text-transparent">
+                      {initials}
+                    </span>
+                    <span className="relative mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 font-mono text-xs text-cyan-300 tracking-wider">
+                      <Sparkles className="w-3 h-3" />
+                      <span>DEV · SEC</span>
+                    </span>
                   </div>
-                </div>
+                )}
+              </div>
 
+              {/* Clean Integrated Identity & Focus Strip Below Portrait */}
+              <div className="-mt-4 relative z-10 text-center space-y-3 px-2">
                 <div>
                   <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-blue-600 dark:text-cyan-400">
                     <GraduationCap className="w-4 h-4 shrink-0" />
                     <span>{profile.educationSummary?.degree || 'B.Tech Computer Engineering'}</span>
                   </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-xs mx-auto leading-relaxed">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-sm mx-auto leading-relaxed">
                     {profile.educationSummary?.college}
                   </p>
                 </div>
-              </div>
 
-              {/* Verified Academic Metrics */}
-              <div className="grid grid-cols-3 gap-2.5 pt-4 border-t border-slate-200 dark:border-slate-800/80 text-center">
-                <div className="p-2.5 rounded-xl bg-blue-50/70 dark:bg-cyan-500/5 border border-blue-200/70 dark:border-cyan-500/20">
-                  <span className="block text-xl font-extrabold font-mono tabular-nums text-blue-600 dark:text-cyan-400">
-                    {cgpaValue.toFixed(2)}
-                  </span>
-                  <span className="block text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
-                    1st Year CGPA
-                  </span>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800/80">
-                  <span className="block text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
-                    {(profile.educationSummary?.sem1SGPA ?? 9.18).toFixed(2)}
-                  </span>
-                  <span className="block text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
-                    Sem 1 SGPA
-                  </span>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800/80">
-                  <span className="block text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
-                    {(profile.educationSummary?.sem2SGPA ?? 9.59).toFixed(2)}
-                  </span>
-                  <span className="block text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
-                    Sem 2 SGPA
-                  </span>
-                </div>
-              </div>
-
-              {/* Focus Domains */}
-              <div className="pt-4 border-t border-slate-200 dark:border-slate-800/80">
-                <p className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
-                  Focus Areas
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {interests.slice(0, 6).map((item) => (
+                <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+                  {interests.slice(0, 4).map((item) => (
                     <span
                       key={item}
-                      className="px-2.5 py-1 rounded-lg text-[11px] font-mono font-medium bg-slate-100 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                      className="px-2.5 py-1 rounded-lg text-[11px] font-mono font-medium bg-white/75 dark:bg-slate-900/75 backdrop-blur-sm border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                     >
                       {item}
                     </span>
@@ -442,13 +454,13 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume }) => {
           onClick={() => setIsPhotoOpen(false)}
         >
           <div
-            className="relative max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xl"
+            className="relative max-w-lg w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setIsPhotoOpen(false)}
-              className="absolute top-3 right-3 p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+              className="absolute top-3 right-3 p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer z-10"
               aria-label="Close preview"
             >
               <X className="w-4 h-4" />
@@ -456,7 +468,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume }) => {
             <img
               src={heroPhoto}
               alt={displayName}
-              className="w-full aspect-square object-cover rounded-xl"
+              className="w-full max-h-[82vh] object-contain rounded-xl"
               referrerPolicy="no-referrer"
             />
           </div>

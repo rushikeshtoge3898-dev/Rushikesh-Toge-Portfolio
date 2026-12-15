@@ -10,7 +10,7 @@ export const DEFAULT_CMS_CONFIG: CmsSiteConfig = {
     introText: personalInfo.intro,
     backgroundTagline: personalInfo.subheadline,
     photoOverrideUrl: '',
-    primaryCtaLabel: 'Explore Projects',
+    primaryCtaLabel: 'View My Projects',
     primaryCtaHref: '/projects',
     secondaryCtaLabel: 'Contact Me',
     secondaryCtaHref: '/contact',

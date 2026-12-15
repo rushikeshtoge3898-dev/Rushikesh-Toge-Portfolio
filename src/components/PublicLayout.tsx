@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { useOutlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useTheme } from '../context/ThemeContext';
 import { usePortfolio } from '../context/PortfolioContext';
@@ -10,6 +10,8 @@ import { AnimatedBackground } from './AnimatedBackground';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { ResumeModal } from './ResumeModal';
+import { WhatsAppButton } from './WhatsAppButton';
+import { AiPortfolioAssistant } from './AiPortfolioAssistant';
 
 export interface PublicLayoutContext {
   openResume: () => void;
@@ -18,6 +20,9 @@ export interface PublicLayoutContext {
 export const PublicLayout: React.FC = () => {
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const { pathname } = useLocation();
+  const currentOutlet = useOutlet({
+    openResume: () => setIsResumeOpen(true),
+  } satisfies PublicLayoutContext);
   const { cmsConfig, profile, publicLoading, resolveUrl } = usePortfolio();
   const { theme, setTheme } = useTheme();
   const prefersReduced = useReducedMotion();
@@ -95,16 +100,19 @@ export const PublicLayout: React.FC = () => {
             key={pathname}
             initial={animationsEnabled ? { opacity: 0, y: 10 } : false}
             animate={{ opacity: 1, y: 0 }}
-            exit={animationsEnabled ? { opacity: 0, y: -8 } : undefined}
-            transition={{ duration: animationsEnabled ? 0.24 : 0, ease: [0.22, 1, 0.36, 1] }}
+            exit={animationsEnabled ? { opacity: 0, y: -6 } : undefined}
+            transition={{ duration: animationsEnabled ? 0.18 : 0, ease: [0.22, 1, 0.36, 1] }}
             className="flex-1"
           >
-            <Outlet context={{ openResume: () => setIsResumeOpen(true) } satisfies PublicLayoutContext} />
+            {currentOutlet}
           </motion.main>
         </AnimatePresence>
       </div>
 
       <Footer />
+
+      <AiPortfolioAssistant onOpenResume={() => setIsResumeOpen(true)} />
+      <WhatsAppButton />
 
       <ResumeModal isOpen={isResumeOpen} onClose={() => setIsResumeOpen(false)} />
     </div>

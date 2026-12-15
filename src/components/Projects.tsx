@@ -81,6 +81,7 @@ const ProjectBrowserFrame: React.FC<{
             alt={`${project.title} screenshot`}
             loading="lazy"
             decoding="async"
+            sizes={compact ? '(max-width: 768px) 100vw, 50vw' : '(max-width: 1024px) 100vw, 1024px'}
             className="w-full h-full object-cover group-hover/thumb:scale-[1.03] transition-transform duration-500"
             referrerPolicy="no-referrer"
           />
@@ -258,13 +259,36 @@ export const Projects: React.FC = () => {
                     onZoom={(url) => openGallery(featuredProject, url)}
                   />
 
-                  <div>
-                    <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-3">
+                  <div className="space-y-3">
+                    <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                       {featuredProject.title}
                     </h3>
-                    <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
-                      {featuredProject.fullDescription || featuredProject.shortDescription}
-                    </p>
+                    {featuredProject.shortDescription &&
+                    featuredProject.fullDescription &&
+                    featuredProject.shortDescription !== featuredProject.fullDescription ? (
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
+                        <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/75 border border-slate-200 dark:border-slate-800">
+                          <h4 className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold mb-1.5">
+                            Overview &amp; Problem Focus
+                          </h4>
+                          <p className="text-slate-700 dark:text-slate-200 text-sm leading-relaxed">
+                            {featuredProject.shortDescription}
+                          </p>
+                        </div>
+                        <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/75 border border-slate-200 dark:border-slate-800">
+                          <h4 className="text-[11px] font-mono uppercase tracking-wider text-blue-600 dark:text-cyan-400 font-bold mb-1.5">
+                            Solution Implemented
+                          </h4>
+                          <p className="text-slate-700 dark:text-slate-200 text-sm leading-relaxed">
+                            {featuredProject.fullDescription}
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
+                        {featuredProject.fullDescription || featuredProject.shortDescription}
+                      </p>
+                    )}
                   </div>
 
                   {featuredProject.galleryImages && featuredProject.galleryImages.length > 0 && (
@@ -415,8 +439,22 @@ export const Projects: React.FC = () => {
                           </h4>
 
                           <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                            {proj.shortDescription}
+                            {proj.fullDescription || proj.shortDescription}
                           </p>
+
+                          {proj.keyFeatures && proj.keyFeatures.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5">
+                              {proj.keyFeatures.slice(0, 4).map((feat) => (
+                                <span
+                                  key={feat}
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-700 dark:text-emerald-300"
+                                >
+                                  <CheckCircle2 className="w-3 h-3 shrink-0" />
+                                  <span>{feat}</span>
+                                </span>
+                              ))}
+                            </div>
+                          )}
 
                           {proj.galleryImages && proj.galleryImages.length > 0 && (
                             <div className="flex gap-2 overflow-x-auto pt-1">
